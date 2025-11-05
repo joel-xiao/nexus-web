@@ -1,99 +1,48 @@
-import { create } from 'zustand';
-import { nexusApi } from '../api/client';
-import type { AdapterConfig, RoutingRule, FeatureFlag, Prompt } from '../types';
+// Store 统一导出，保持向后兼容
+import { useAdaptersStore } from './adapters.store';
+import { useRoutingStore } from './routing.store';
+import { useFlagsStore } from './flags.store';
+import { usePromptsStore } from './prompts.store';
+import { useHealthStore } from './health.store';
 
-interface AppState {
-  // 适配器
-  adapters: AdapterConfig[];
-  loadingAdapters: boolean;
-  fetchAdapters: () => Promise<void>;
+// 导出各个 store
+export { useAdaptersStore } from './adapters.store';
+export { useRoutingStore } from './routing.store';
+export { useFlagsStore } from './flags.store';
+export { usePromptsStore } from './prompts.store';
+export { useHealthStore } from './health.store';
 
-  // 路由规则
-  routingRules: RoutingRule[];
-  loadingRules: boolean;
-  fetchRoutingRules: () => Promise<void>;
+// 为了保持向后兼容，创建一个统一的 store hook
+export const useAppStore = () => {
+  const adapters = useAdaptersStore();
+  const routing = useRoutingStore();
+  const flags = useFlagsStore();
+  const prompts = usePromptsStore();
+  const health = useHealthStore();
 
-  // 功能标志
-  flags: FeatureFlag[];
-  loadingFlags: boolean;
-  fetchFlags: () => Promise<void>;
+  return {
+    // 适配器
+    adapters: adapters.adapters,
+    loadingAdapters: adapters.loading,
+    fetchAdapters: adapters.fetchAdapters,
 
-  // 提示词
-  prompts: Prompt[];
-  loadingPrompts: boolean;
-  fetchPrompts: () => Promise<void>;
+    // 路由规则
+    routingRules: routing.rules,
+    loadingRules: routing.loading,
+    fetchRoutingRules: routing.fetchRules,
 
-  // 系统健康状态
-  healthStatus: 'healthy' | 'unhealthy' | 'unknown';
-  checkHealth: () => Promise<void>;
-}
+    // 功能标志
+    flags: flags.flags,
+    loadingFlags: flags.loading,
+    fetchFlags: flags.fetchFlags,
 
-export const useAppStore = create<AppState>((set) => ({
-  // 适配器
-  adapters: [],
-  loadingAdapters: false,
-  fetchAdapters: async () => {
-    set({ loadingAdapters: true });
-    try {
-      const adapters = await nexusApi.listAdapters();
-      set({ adapters, loadingAdapters: false });
-    } catch (error) {
-      console.error('获取适配器失败:', error);
-      set({ loadingAdapters: false });
-    }
-  },
+    // 提示词
+    prompts: prompts.prompts,
+    loadingPrompts: prompts.loading,
+    fetchPrompts: prompts.fetchPrompts,
 
-  // 路由规则
-  routingRules: [],
-  loadingRules: false,
-  fetchRoutingRules: async () => {
-    set({ loadingRules: true });
-    try {
-      const rules = await nexusApi.listRoutingRules();
-      set({ routingRules: rules, loadingRules: false });
-    } catch (error) {
-      console.error('获取路由规则失败:', error);
-      set({ loadingRules: false });
-    }
-  },
-
-  // 功能标志
-  flags: [],
-  loadingFlags: false,
-  fetchFlags: async () => {
-    set({ loadingFlags: true });
-    try {
-      const flags = await nexusApi.listFlags();
-      set({ flags, loadingFlags: false });
-    } catch (error) {
-      console.error('获取功能标志失败:', error);
-      set({ loadingFlags: false });
-    }
-  },
-
-  // 提示词
-  prompts: [],
-  loadingPrompts: false,
-  fetchPrompts: async () => {
-    set({ loadingPrompts: true });
-    try {
-      const prompts = await nexusApi.listPrompts();
-      set({ prompts, loadingPrompts: false });
-    } catch (error) {
-      console.error('获取提示词失败:', error);
-      set({ loadingPrompts: false });
-    }
-  },
-
-  // 系统健康状态
-  healthStatus: 'unknown',
-  checkHealth: async () => {
-    try {
-      await nexusApi.checkHealth();
-      set({ healthStatus: 'healthy' });
-    } catch (error) {
-      set({ healthStatus: 'unhealthy' });
-    }
-  },
-}));
-
+    // 健康状态
+    healthStatus: health.status,
+    checkHealth: health.checkHealth,
+  };
+};

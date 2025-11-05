@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Card, Button, Space, message, Upload, Typography } from 'antd';
 import { UploadOutlined, DownloadOutlined } from '@ant-design/icons';
-import { nexusApi } from '../api/client';
-import type { ConfigExport } from '../types';
+import { configServiceInstance } from '../services';
+import { formatApiError } from '../utils';
 
 const { Title, Paragraph } = Typography;
 
@@ -12,19 +12,10 @@ export default function Config() {
   const handleExport = async () => {
     setLoading(true);
     try {
-      const config = await nexusApi.exportConfig();
-      const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `nexus-config-${new Date().toISOString().split('T')[0]}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      await configServiceInstance.exportToFile();
       message.success('导出成功');
-    } catch (error: any) {
-      message.error(error.message || '导出失败');
+    } catch (error) {
+      message.error(formatApiError(error));
     } finally {
       setLoading(false);
     }
@@ -33,14 +24,12 @@ export default function Config() {
   const handleImport = async (file: File) => {
     setLoading(true);
     try {
-      const text = await file.text();
-      const config: ConfigExport = JSON.parse(text);
-      await nexusApi.importConfig(config);
+      await configServiceInstance.importFromFile(file);
       message.success('导入成功');
       // 刷新页面以更新数据
       window.location.reload();
-    } catch (error: any) {
-      message.error(error.message || '导入失败');
+    } catch (error) {
+      message.error(formatApiError(error));
     } finally {
       setLoading(false);
     }

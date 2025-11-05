@@ -51,8 +51,9 @@ export default function RoutingRules() {
       await nexusApi.deleteRoutingRule(name);
       message.success('删除成功');
       fetchRoutingRules();
-    } catch (error: any) {
-      message.error(error.message || '删除失败');
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : '删除失败';
+      message.error(errorMessage);
     }
   };
 
@@ -68,8 +69,9 @@ export default function RoutingRules() {
       setModalVisible(false);
       form.resetFields();
       fetchRoutingRules();
-    } catch (error: any) {
-      message.error(error.message || '操作失败');
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : '操作失败';
+      message.error(errorMessage);
     }
   };
 
@@ -102,7 +104,7 @@ export default function RoutingRules() {
     {
       title: '操作',
       key: 'action',
-      render: (_: any, record: RoutingRule) => (
+      render: (_: unknown, record: RoutingRule) => (
         <Space>
           <Button
             type="link"
@@ -135,7 +137,7 @@ export default function RoutingRules() {
 
       <Table
         columns={columns}
-        dataSource={routingRules}
+        dataSource={Array.isArray(routingRules) ? routingRules : []}
         rowKey="name"
         loading={loadingRules}
       />

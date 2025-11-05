@@ -48,8 +48,9 @@ export default function FeatureFlags() {
       await nexusApi.deleteFlag(name);
       message.success('删除成功');
       fetchFlags();
-    } catch (error: any) {
-      message.error(error.message || '删除失败');
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : '删除失败';
+      message.error(errorMessage);
     }
   };
 
@@ -65,8 +66,9 @@ export default function FeatureFlags() {
       setModalVisible(false);
       form.resetFields();
       fetchFlags();
-    } catch (error: any) {
-      message.error(error.message || '操作失败');
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : '操作失败';
+      message.error(errorMessage);
     }
   };
 
@@ -103,7 +105,7 @@ export default function FeatureFlags() {
     {
       title: '操作',
       key: 'action',
-      render: (_: any, record: FeatureFlag) => (
+      render: (_: unknown, record: FeatureFlag) => (
         <Space>
           <Button
             type="link"
@@ -136,7 +138,7 @@ export default function FeatureFlags() {
 
       <Table
         columns={columns}
-        dataSource={flags}
+        dataSource={Array.isArray(flags) ? flags : []}
         rowKey="name"
         loading={loadingFlags}
       />

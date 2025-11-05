@@ -46,8 +46,9 @@ export default function Prompts() {
       await nexusApi.deletePrompt(name);
       message.success('删除成功');
       fetchPrompts();
-    } catch (error: any) {
-      message.error(error.message || '删除失败');
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : '删除失败';
+      message.error(errorMessage);
     }
   };
 
@@ -63,8 +64,9 @@ export default function Prompts() {
       setModalVisible(false);
       form.resetFields();
       fetchPrompts();
-    } catch (error: any) {
-      message.error(error.message || '操作失败');
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : '操作失败';
+      message.error(errorMessage);
     }
   };
 
@@ -87,7 +89,7 @@ export default function Prompts() {
     {
       title: '操作',
       key: 'action',
-      render: (_: any, record: Prompt) => (
+      render: (_: unknown, record: Prompt) => (
         <Space>
           <Button
             type="link"
@@ -127,7 +129,7 @@ export default function Prompts() {
 
       <Table
         columns={columns}
-        dataSource={prompts}
+        dataSource={Array.isArray(prompts) ? prompts : []}
         rowKey="name"
         loading={loadingPrompts}
       />

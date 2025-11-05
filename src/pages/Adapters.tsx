@@ -46,8 +46,9 @@ export default function Adapters() {
       await nexusApi.deleteAdapter(name);
       message.success('删除成功');
       fetchAdapters();
-    } catch (error: any) {
-      message.error(error.message || '删除失败');
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : '删除失败';
+      message.error(errorMessage);
     }
   };
 
@@ -56,8 +57,9 @@ export default function Adapters() {
       const billing = await nexusApi.getAdapterBilling(name);
       setBillingData(billing);
       setBillingModalVisible(true);
-    } catch (error: any) {
-      message.error(error.message || '获取计费信息失败');
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : '获取计费信息失败';
+      message.error(errorMessage);
     }
   };
 
@@ -68,8 +70,9 @@ export default function Adapters() {
       setModalVisible(false);
       form.resetFields();
       fetchAdapters();
-    } catch (error: any) {
-      message.error(error.message || '操作失败');
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : '操作失败';
+      message.error(errorMessage);
     }
   };
 
@@ -104,7 +107,7 @@ export default function Adapters() {
     {
       title: '操作',
       key: 'action',
-      render: (_: any, record: AdapterConfig) => (
+      render: (_: unknown, record: AdapterConfig) => (
         <Space>
           <Button
             type="link"
@@ -144,7 +147,7 @@ export default function Adapters() {
 
       <Table
         columns={columns}
-        dataSource={adapters}
+        dataSource={Array.isArray(adapters) ? adapters : []}
         rowKey="name"
         loading={loadingAdapters}
       />
