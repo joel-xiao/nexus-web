@@ -28,8 +28,8 @@
 └──────────────┬──────────────────────┘
                │
 ┌──────────────▼──────────────────────┐
-│         Utils (工具层)               │
-│   格式化、验证、错误处理等工具函数    │
+│    Utils & Constants (工具层)       │
+│   工具函数、常量定义、标签映射        │
 └─────────────────────────────────────┘
 ```
 
@@ -76,10 +76,17 @@ src/
 │   ├── config.ts         # 配置类型
 │   └── index.ts          # 统一导出
 │
+├── constants/             # 常量定义层
+│   ├── routing.ts        # 路由规则常量（策略映射、说明）
+│   ├── flags.ts          # 功能标志常量（状态映射、颜色）
+│   ├── adapters.ts       # 适配器常量（状态映射、颜色）
+│   └── index.ts          # 统一导出
+│
 ├── utils/                 # 工具函数层
 │   ├── error.ts          # 错误处理
 │   ├── format.ts         # 格式化工具
 │   ├── validation.ts     # 验证工具
+│   ├── labels.ts         # 标签映射工具
 │   └── index.ts
 │
 ├── components/            # 公共组件
@@ -149,21 +156,36 @@ src/
 - 统一导出，便于使用
 - 与后端 API 类型保持一致
 
-### 5. Utils 层 (`src/utils/`)
+### 5. Constants 层 (`src/constants/`)
+
+**职责**：定义全局常量
+
+- 按模块拆分常量定义
+- 统一管理标签映射、颜色配置等
+- 避免硬编码和重复定义
+
+**示例**：
+- `routing.ts`: 路由策略的中英文映射和说明
+- `flags.ts`: 功能标志状态的映射和颜色
+- `adapters.ts`: 适配器状态的映射和颜色
+
+### 6. Utils 层 (`src/utils/`)
 
 **职责**：提供通用工具函数
 
 - **error.ts**: 错误处理和格式化
 - **format.ts**: 数据格式化（数字、货币、日期等）
 - **validation.ts**: 数据验证工具
+- **labels.ts**: 标签和颜色映射工具函数
 
-### 6. Pages 层 (`src/pages/`)
+### 7. Pages 层 (`src/pages/`)
 
 **职责**：页面组件，用户界面
 
 - 使用 Store 获取数据
 - 使用 Service 执行业务操作
 - 使用 Utils 进行数据处理
+- 使用 Constants 获取常量配置
 
 ## 数据流
 
@@ -196,7 +218,7 @@ Store 更新状态
 ```typescript
 import { useAdaptersStore } from '../store';
 import { adaptersServiceInstance } from '../services';
-import { formatApiError } from '../utils';
+import { formatApiError, getAdapterStatusLabel, getAdapterStatusColor } from '../utils';
 
 export default function AdaptersPage() {
   const { adapters, loading, fetchAdapters } = useAdaptersStore();
@@ -215,7 +237,20 @@ export default function AdaptersPage() {
   };
 
   return (
-    // ... UI 代码
+    <Table
+      dataSource={adapters}
+      columns={[
+        {
+          title: '状态',
+          dataIndex: 'enabled',
+          render: (enabled: boolean) => (
+            <Tag color={getAdapterStatusColor(enabled)}>
+              {getAdapterStatusLabel(enabled)}
+            </Tag>
+          ),
+        },
+      ]}
+    />
   );
 }
 ```
@@ -235,14 +270,66 @@ export default function AdaptersPage() {
 4. **类型安全**: 完整的 TypeScript 类型定义
 5. **可测试性**: 各层独立，便于单元测试
 6. **一致性**: 统一的错误处理和数据处理方式
+7. **常量集中**: 所有硬编码常量统一管理，避免重复
+8. **国际化友好**: 标签映射便于后续支持多语言
 
 ## 最佳实践
 
 1. **API 层**: 只负责 HTTP 请求，不处理业务逻辑
 2. **Service 层**: 封装业务逻辑，不直接操作 UI
 3. **Store 层**: 只管理状态，不包含业务逻辑
-4. **页面层**: 只负责 UI 展示和用户交互
-5. **工具函数**: 保持纯函数，无副作用
+4. **Constants 层**: 所有硬编码常量集中管理，按模块分类
+5. **Utils 层**: 提供纯函数工具，无副作用
+6. **Pages 层**: 只负责 UI 展示和用户交互
+7. **避免重复**: 使用通用工具函数和常量，避免代码重复
+
+## 关键特性
+
+### 1. 常量集中管理
+
+所有硬编码的标签、颜色、配置都在 `constants/` 中统一管理：
+
+```typescript
+// constants/routing.ts
+export const ROUTING_STRATEGY_LABELS = {
+  round_robin: '轮询',
+  random: '随机',
+  // ...
+};
+
+// 在页面中使用
+import { getRoutingStrategyLabel } from '../utils';
+<Tag>{getRoutingStrategyLabel(strategy)}</Tag>
+```
+
+### 2. 智能响应处理
+
+`apiRequest` 会自动识别不同的响应格式：
+
+- 标准格式：`{ status: "ok", data: {...} }` → 自动提取 `data`
+- 直接数据：数组或对象 → 直接返回
+
+### 3. 字段自动映射
+
+提示词的 `template`（后端）↔ `content`（前端）自动转换：
+
+```typescript
+// 前端发送
+reloadPrompt({ name: 'test', content: '...' })
+// 自动转换为
+{ name: 'test', template: '...', enabled: true }
+```
+
+### 4. useEffect 优化
+
+所有页面组件的数据获取使用空依赖数组，避免重复调用：
+
+```typescript
+useEffect(() => {
+  fetchAdapters();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+}, []); // 只在组件挂载时执行一次
+```
 
 ## 后续改进
 
@@ -252,4 +339,6 @@ export default function AdaptersPage() {
 - [ ] 优化错误处理机制
 - [ ] 添加单元测试
 - [ ] 添加 E2E 测试
+- [ ] 支持国际化（i18n）
+- [ ] 添加主题切换功能
 
