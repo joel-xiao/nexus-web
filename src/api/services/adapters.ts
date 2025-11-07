@@ -3,9 +3,7 @@ import type { AdapterConfig, AdapterBilling, ApiResponse } from '../../types';
 
 // 后端响应类型
 interface AdaptersListResponse {
-  data?: {
-    adapters?: AdapterConfig[];
-  };
+  adapters?: AdapterConfig[];
 }
 
 interface AdapterDetailResponse {
@@ -25,19 +23,21 @@ interface BillingResponse {
 export const adaptersService = {
   listAdapters: async (): Promise<AdapterConfig[]> => {
     const result = await apiGet<AdapterConfig[] | AdaptersListResponse>('/api/config/adapters');
+    console.log('适配器列表响应:', result);
+    
     // 后端返回格式: { status: "ok", data: { adapters: [...] } }
+    // apiGet 会自动提取 data 字段，所以 result 是 { adapters: [...] }
+    
+    // 如果直接是数组
     if (Array.isArray(result)) {
       return result;
     }
-    // 处理包装在 data 中的情况
-    if (result && 'data' in result && result.data) {
-      if (Array.isArray(result.data)) {
-        return result.data;
-      }
-      if (result.data.adapters && Array.isArray(result.data.adapters)) {
-        return result.data.adapters;
-      }
+    
+    // 如果是对象且包含 adapters 字段
+    if (result && typeof result === 'object' && 'adapters' in result && Array.isArray(result.adapters)) {
+      return result.adapters;
     }
+    
     return [];
   },
 

@@ -60,7 +60,10 @@ export default function RoutingRules() {
   const handleSubmit = async (values: CreateRoutingRuleRequest) => {
     try {
       if (editingRule) {
-        await nexusApi.updateRoutingRule(editingRule.name, values);
+        // 更新时，移除 name 字段，因为路径参数已包含
+        const { name: _unused, ...updateData } = values;
+        void _unused; // 明确标记为未使用
+        await nexusApi.updateRoutingRule(editingRule.name, updateData);
         message.success('更新成功');
       } else {
         await nexusApi.createRoutingRule(values);

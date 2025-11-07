@@ -28,3 +28,12 @@ export interface CreateRoutingRuleRequest {
   priority?: number;
 }
 
+// 更新路由规则请求（不需要 name 字段）
+export interface UpdateRoutingRuleRequest {
+  strategy: RoutingStrategy;
+  models: RoutingRuleModel[];
+  priority?: number;
+}
+
+
+

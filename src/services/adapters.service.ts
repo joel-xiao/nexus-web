@@ -56,3 +56,5 @@ export class AdaptersService {
 
 export const adaptersServiceInstance = new AdaptersService();
 
+
+

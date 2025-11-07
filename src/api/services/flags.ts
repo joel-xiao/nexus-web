@@ -1,5 +1,5 @@
 import { apiGet, apiPost, apiPut, apiDelete } from '../base';
-import type { FeatureFlag, CreateFeatureFlagRequest, ApiResponse } from '../../types';
+import type { FeatureFlag, CreateFeatureFlagRequest, UpdateFeatureFlagRequest, ApiResponse } from '../../types';
 
 export const flagsService = {
   listFlags: async (): Promise<FeatureFlag[]> => {
@@ -11,16 +11,19 @@ export const flagsService = {
   },
 
   getFlag: async (name: string): Promise<FeatureFlag> => {
-    const result = await apiGet<any>(`/api/config/flags/${name}`);
     // 后端返回格式: { status: "ok", data: { flag: {...} } }
-    return result.data?.flag || result.flag || result;
+    const result = await apiGet<{ flag: FeatureFlag }>(`/api/config/flags/${name}`);
+    return result.flag;
   },
 
   createFlag: async (flag: CreateFeatureFlagRequest): Promise<ApiResponse> => {
+    // 后端返回格式: { status: "ok", data: { name: string, enabled: boolean } }
     return apiPost<ApiResponse>('/api/config/flags', flag);
   },
 
-  updateFlag: async (name: string, flag: CreateFeatureFlagRequest): Promise<ApiResponse> => {
+  updateFlag: async (name: string, flag: UpdateFeatureFlagRequest): Promise<ApiResponse> => {
+    // 后端返回格式: { status: "ok", data: { name: string, enabled: boolean } }
+    // 更新时请求体只需要 status, description, percentage，不需要 name 字段
     return apiPut<ApiResponse>(`/api/config/flags/${name}`, flag);
   },
 
@@ -34,4 +37,3 @@ export const flagsService = {
     return { enabled: result?.enabled || false };
   },
 };
-

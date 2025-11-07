@@ -55,7 +55,11 @@ export async function apiRequest<T>(
     const apiResponse = data as ApiResponse<T>;
     // 如果 status 是 error，已经在拦截器中处理了
     // 这里返回 data 字段
-    return apiResponse.data as T;
+    if (apiResponse.data !== undefined) {
+      return apiResponse.data as T;
+    }
+    // 如果没有 data 字段，返回整个响应（可能是包装后的对象）
+    return apiResponse as unknown as T;
   }
   
   // 如果响应直接是数据（如数组），直接返回
@@ -68,12 +72,12 @@ export async function apiGet<T>(url: string, config?: AxiosRequestConfig): Promi
 }
 
 // POST 请求
-export async function apiPost<T>(url: string, data?: any, config?: AxiosRequestConfig): Promise<T> {
+export async function apiPost<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
   return apiRequest<T>({ ...config, method: 'POST', url, data });
 }
 
 // PUT 请求
-export async function apiPut<T>(url: string, data?: any, config?: AxiosRequestConfig): Promise<T> {
+export async function apiPut<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
   return apiRequest<T>({ ...config, method: 'PUT', url, data });
 }
 

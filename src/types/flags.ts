@@ -13,3 +13,12 @@ export interface CreateFeatureFlagRequest {
   percentage?: number;
 }
 
+// 更新功能标志请求（不需要 name 字段）
+export interface UpdateFeatureFlagRequest {
+  status: 'enabled' | 'disabled' | 'gradual';
+  description?: string;
+  percentage?: number;
+}
+
+
+

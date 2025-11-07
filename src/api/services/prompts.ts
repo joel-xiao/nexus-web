@@ -19,19 +19,13 @@ interface BackendPrompt {
 export const promptsService = {
   listPrompts: async (): Promise<Prompt[]> => {
     // 后端返回格式: { status: "ok", data: { prompts: [...] } }
-    const result = await apiGet<any>('/api/config/prompts');
+    const result = await apiGet<{ prompts: BackendPrompt[] } | BackendPrompt[]>('/api/config/prompts');
     let promptsList: BackendPrompt[] = [];
     
     // 处理不同的返回格式
-    if (result && result.data) {
-      if (Array.isArray(result.data)) {
-        promptsList = result.data;
-      } else if (result.data.prompts && Array.isArray(result.data.prompts)) {
-        promptsList = result.data.prompts;
-      }
-    } else if (Array.isArray(result)) {
+    if (Array.isArray(result)) {
       promptsList = result;
-    } else if (result && result.prompts && Array.isArray(result.prompts)) {
+    } else if (result && 'prompts' in result && Array.isArray(result.prompts)) {
       promptsList = result.prompts;
     }
     
@@ -44,9 +38,9 @@ export const promptsService = {
   },
 
   getPrompt: async (name: string): Promise<Prompt> => {
-    // 后端返回格式可能是 { prompt: {...} } 或直接是对象
-    const result = await apiGet<any>(`/api/config/prompts/${name}`);
-    const backendPrompt: BackendPrompt = result.prompt || result.data || result;
+    // 后端返回格式: { status: "ok", data: { prompt: {...} } }
+    const result = await apiGet<{ prompt: BackendPrompt }>(`/api/config/prompts/${name}`);
+    const backendPrompt = result.prompt || (result as unknown as BackendPrompt);
     
     return {
       name: backendPrompt.name,

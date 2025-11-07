@@ -15,7 +15,7 @@ import {
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useAppStore } from '../store';
 import { nexusApi } from '../api/client';
-import type { FeatureFlag, CreateFeatureFlagRequest } from '../types';
+import type { FeatureFlag, CreateFeatureFlagRequest, UpdateFeatureFlagRequest } from '../types';
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -57,7 +57,9 @@ export default function FeatureFlags() {
   const handleSubmit = async (values: CreateFeatureFlagRequest) => {
     try {
       if (editingFlag) {
-        await nexusApi.updateFlag(editingFlag.name, values);
+        // 更新时，移除 name 字段，因为路径参数已包含
+        const { name: _, ...updateData } = values;
+        await nexusApi.updateFlag(editingFlag.name, updateData);
         message.success('更新成功');
       } else {
         await nexusApi.createFlag(values);
