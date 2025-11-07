@@ -22,9 +22,14 @@ export const flagsService = {
   },
 
   updateFlag: async (name: string, flag: UpdateFeatureFlagRequest): Promise<ApiResponse> => {
-    // 后端返回格式: { status: "ok", data: { name: string, enabled: boolean } }
-    // 更新时请求体只需要 status, description, percentage，不需要 name 字段
-    return apiPut<ApiResponse>(`/api/config/flags/${name}`, flag);
+    // 临时兼容：后端当前可能需要请求体中包含 name 字段
+    // TODO: 确认后端是否需要 name 字段
+    const requestBody = {
+      name,  // 添加 name 字段以兼容后端当前实现
+      ...flag,
+    };
+    console.log('更新功能标志 - 请求体:', JSON.stringify(requestBody, null, 2));
+    return apiPut<ApiResponse>(`/api/config/flags/${name}`, requestBody);
   },
 
   deleteFlag: async (name: string): Promise<ApiResponse> => {

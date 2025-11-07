@@ -22,8 +22,6 @@ export const routingService = {
   },
 
   updateRoutingRule: async (name: string, rule: UpdateRoutingRuleRequest): Promise<ApiResponse> => {
-    // 后端返回格式: { status: "ok", data: { rule: string } }
-    // 更新时不需要在请求体中包含 name 字段，因为路径参数已包含
     return apiPut<ApiResponse<{ rule: string }>>(`/api/config/routing/rules/${name}`, rule);
   },
 

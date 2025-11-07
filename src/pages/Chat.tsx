@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Input, Button, Card, List, Avatar, Select, Space, Spin, message, Badge } from 'antd';
+import { Input, Button, Avatar, Select, Space, Spin, message, Badge } from 'antd';
 import { SendOutlined, UserOutlined, RobotOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import { useInvoke } from '../hooks/useInvoke';
 import { useAppStore } from '../store';
@@ -26,7 +26,8 @@ export default function Chat() {
 
   useEffect(() => {
     fetchAdapters();
-  }, [fetchAdapters]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // 只在组件挂载时执行一次
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });

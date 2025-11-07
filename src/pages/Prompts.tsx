@@ -27,7 +27,8 @@ export default function Prompts() {
 
   useEffect(() => {
     fetchPrompts();
-  }, [fetchPrompts]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // 只在组件挂载时执行一次 
 
   const handleAdd = () => {
     setEditingPrompt(null);

@@ -15,6 +15,7 @@ import {
 import { PlusOutlined, EditOutlined, DeleteOutlined, DollarOutlined } from '@ant-design/icons';
 import { useAppStore } from '../store';
 import { nexusApi } from '../api/client';
+import { getAdapterStatusLabel, getAdapterStatusColor } from '../utils';
 import type { AdapterConfig, AdapterBilling } from '../types';
 
 export default function Adapters() {
@@ -27,7 +28,8 @@ export default function Adapters() {
 
   useEffect(() => {
     fetchAdapters();
-  }, [fetchAdapters]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // 只在组件挂载时执行一次
 
   const handleAdd = () => {
     setEditingAdapter(null);
@@ -99,8 +101,8 @@ export default function Adapters() {
       dataIndex: 'enabled',
       key: 'enabled',
       render: (enabled: boolean) => (
-        <Tag color={enabled ? 'green' : 'red'}>
-          {enabled ? '启用' : '禁用'}
+        <Tag color={getAdapterStatusColor(enabled)}>
+          {getAdapterStatusLabel(enabled)}
         </Tag>
       ),
     },

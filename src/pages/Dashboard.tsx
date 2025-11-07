@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Card, Row, Col, Statistic, Tag, Spin, Empty } from 'antd';
+import { Card, Row, Col, Statistic, Tag, Empty } from 'antd';
 import { 
   CheckCircleOutlined, 
   CloseCircleOutlined,
@@ -9,6 +9,7 @@ import {
   RocketOutlined,
 } from '@ant-design/icons';
 import { useAppStore } from '../store';
+import { getAdapterStatusLabel } from '../utils';
 import './Dashboard.css';
 
 export default function Dashboard() {
@@ -26,15 +27,25 @@ export default function Dashboard() {
   } = useAppStore();
 
   useEffect(() => {
+    console.log('Dashboard useEffect 触发');
     checkHealth();
     fetchAdapters();
     fetchRoutingRules();
     fetchFlags();
     fetchPrompts();
-  }, [checkHealth, fetchAdapters, fetchRoutingRules, fetchFlags, fetchPrompts]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // 只在组件挂载时执行一次
+
+  // 添加调试日志
+  console.log('Dashboard 数据:', {
+    adapters: adapters.length,
+    routingRules: routingRules.length,
+    flags: flags.length,
+    prompts: prompts.length,
+  });
 
   const enabledAdapters = adapters.filter(a => a.enabled).length;
-  const enabledRules = routingRules.length;
+  const totalRules = routingRules.length;
   const enabledFlags = flags.filter(f => f.status === 'enabled').length;
 
   const statCards = [
@@ -52,20 +63,20 @@ export default function Dashboard() {
     {
       title: '适配器',
       value: adapters.length,
-      suffix: `${enabledAdapters} 启用`,
+      suffix: enabledAdapters > 0 ? `启用` : '',
       icon: <ApiOutlined style={{ fontSize: 32 }} />,
       gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
     },
     {
       title: '路由规则',
-      value: enabledRules,
+      value: totalRules,
       icon: <BranchesOutlined style={{ fontSize: 32 }} />,
       gradient: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
     },
     {
       title: '功能标志',
       value: flags.length,
-      suffix: `${enabledFlags} 启用`,
+      suffix: enabledFlags > 0 ? `${enabledFlags} 启用` : '',
       icon: <FlagOutlined style={{ fontSize: 32 }} />,
       gradient: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
     },
@@ -129,7 +140,7 @@ export default function Dashboard() {
                       color={adapter.enabled ? 'success' : 'error'}
                       style={{ borderRadius: 12 }}
                     >
-                      {adapter.enabled ? '✓ 启用' : '✗ 禁用'}
+                      {adapter.enabled ? '✓ ' : '✗ '}{getAdapterStatusLabel(adapter.enabled)}
                     </Tag>
                   </div>
                 ))}

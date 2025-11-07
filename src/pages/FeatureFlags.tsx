@@ -15,7 +15,8 @@ import {
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useAppStore } from '../store';
 import { nexusApi } from '../api/client';
-import type { FeatureFlag, CreateFeatureFlagRequest, UpdateFeatureFlagRequest } from '../types';
+import { getFeatureFlagStatusLabel, getFeatureFlagStatusColor } from '../utils';
+import type { FeatureFlag, CreateFeatureFlagRequest } from '../types';
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -28,7 +29,8 @@ export default function FeatureFlags() {
 
   useEffect(() => {
     fetchFlags();
-  }, [fetchFlags]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // 只在组件挂载时执行一次
 
   const handleAdd = () => {
     setEditingFlag(null);
@@ -57,8 +59,9 @@ export default function FeatureFlags() {
   const handleSubmit = async (values: CreateFeatureFlagRequest) => {
     try {
       if (editingFlag) {
-        // 更新时，移除 name 字段，因为路径参数已包含
-        const { name: _, ...updateData } = values;
+        // API 服务层会自动处理 name 字段
+        const { name: _unused, ...updateData } = values;
+        void _unused;
         await nexusApi.updateFlag(editingFlag.name, updateData);
         message.success('更新成功');
       } else {
@@ -85,15 +88,12 @@ export default function FeatureFlags() {
       dataIndex: 'status',
       key: 'status',
       render: (status: string, record: FeatureFlag) => {
-        let color = 'default';
-        if (status === 'enabled') color = 'green';
-        if (status === 'disabled') color = 'red';
-        if (status === 'gradual') color = 'orange';
+        const label = status === 'gradual' && record.percentage !== undefined
+          ? `${getFeatureFlagStatusLabel(status)} (${record.percentage}%)`
+          : getFeatureFlagStatusLabel(status);
         return (
-          <Tag color={color}>
-            {status === 'enabled' && '启用'}
-            {status === 'disabled' && '禁用'}
-            {status === 'gradual' && `渐进式 (${record.percentage}%)`}
+          <Tag color={getFeatureFlagStatusColor(status)}>
+            {label}
           </Tag>
         );
       },

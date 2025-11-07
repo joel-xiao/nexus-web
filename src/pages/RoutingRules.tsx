@@ -17,6 +17,7 @@ import {
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useAppStore } from '../store';
 import { nexusApi } from '../api/client';
+import { getRoutingStrategyLabel } from '../utils';
 import type { RoutingRule, CreateRoutingRuleRequest, RoutingRuleModel } from '../types';
 
 const { Option } = Select;
@@ -29,7 +30,8 @@ export default function RoutingRules() {
 
   useEffect(() => {
     fetchRoutingRules();
-  }, [fetchRoutingRules]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // 只在组件挂载时执行一次
 
   const handleAdd = () => {
     setEditingRule(null);
@@ -60,9 +62,9 @@ export default function RoutingRules() {
   const handleSubmit = async (values: CreateRoutingRuleRequest) => {
     try {
       if (editingRule) {
-        // 更新时，移除 name 字段，因为路径参数已包含
+        // API 服务层会自动处理 name 字段
         const { name: _unused, ...updateData } = values;
-        void _unused; // 明确标记为未使用
+        void _unused;
         await nexusApi.updateRoutingRule(editingRule.name, updateData);
         message.success('更新成功');
       } else {
@@ -89,7 +91,9 @@ export default function RoutingRules() {
       dataIndex: 'strategy',
       key: 'strategy',
       render: (strategy: string) => (
-        <Tag color="blue">{strategy}</Tag>
+        <Tag color="blue">
+          {getRoutingStrategyLabel(strategy)}
+        </Tag>
       ),
     },
     {
