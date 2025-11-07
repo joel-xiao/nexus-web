@@ -95,56 +95,42 @@ npm run preview
 
 ## 项目结构
 
+采用分层架构设计，详见 `ARCHITECTURE.md`：
+
 ```
 src/
-├── api/              # API 客户端封装
-│   └── client.ts
+├── api/              # API 接口层（按模块拆分）
+├── services/         # 业务逻辑层
+├── store/            # 状态管理层（Zustand）
+├── types/            # TypeScript 类型定义（按模块拆分）
+├── constants/        # 常量定义（按模块分类）
+├── utils/            # 工具函数
 ├── components/       # 公共组件
-│   └── Layout.tsx
-├── hooks/           # React Hooks
-│   └── useInvoke.ts
-├── pages/           # 页面组件
-│   ├── Dashboard.tsx
-│   ├── Chat.tsx
-│   ├── Adapters.tsx
-│   ├── RoutingRules.tsx
-│   ├── FeatureFlags.tsx
-│   ├── Prompts.tsx
-│   └── Config.tsx
-├── store/           # 状态管理
-│   └── index.ts
-├── types/           # TypeScript 类型定义
-│   └── index.ts
-├── App.tsx          # 根组件
-├── main.tsx         # 入口文件
-└── index.css        # 全局样式
+├── pages/            # 页面组件
+└── hooks/            # React Hooks
 ```
 
-## API 接口
+## 开发文档
 
-所有 API 接口都封装在 `src/api/client.ts` 中，使用统一的响应格式：
-
-```typescript
-interface ApiResponse<T> {
-  status: 'ok' | 'error';
-  data?: T;
-  message?: string;
-}
-```
+- **📖 ARCHITECTURE.md** - 详细架构设计文档
+- **📘 DEV_GUIDE.md** - 完整开发指南（供 AI 使用）
 
 ## 开发说明
 
-### 添加新功能
+详细的开发指南请查看 `DEV_GUIDE.md`，包含：
+- 如何添加新功能模块
+- 代码规范和最佳实践
+- 常用代码模式
+- 常见问题解决方案
 
-1. 在 `src/types/index.ts` 中定义类型
-2. 在 `src/api/client.ts` 中添加 API 方法
-3. 在 `src/store/index.ts` 中添加状态管理（如需要）
-4. 创建页面组件在 `src/pages/`
-5. 在 `src/App.tsx` 中添加路由
+### 快速添加新功能
 
-### 样式定制
-
-项目使用 Ant Design 5，可以通过 `ConfigProvider` 进行主题定制。当前配置在 `src/App.tsx` 中。
+1. 在 `src/types/` 中定义类型
+2. 在 `src/api/services/` 中添加 API 方法
+3. 在 `src/services/` 中添加业务逻辑（可选）
+4. 在 `src/store/` 中添加状态管理（可选）
+5. 创建页面组件在 `src/pages/`
+6. 在 `src/App.tsx` 中添加路由
 
 ## 注意事项
 
