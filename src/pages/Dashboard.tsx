@@ -27,22 +27,13 @@ export default function Dashboard() {
   } = useAppStore();
 
   useEffect(() => {
-    console.log('Dashboard useEffect 触发');
     checkHealth();
     fetchAdapters();
     fetchRoutingRules();
     fetchFlags();
     fetchPrompts();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // 只在组件挂载时执行一次
-
-  // 添加调试日志
-  console.log('Dashboard 数据:', {
-    adapters: adapters.length,
-    routingRules: routingRules.length,
-    flags: flags.length,
-    prompts: prompts.length,
-  });
+  }, []);
 
   const enabledAdapters = adapters.filter(a => a.enabled).length;
   const totalRules = routingRules.length;
